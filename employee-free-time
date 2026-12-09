@@ -1,0 +1,71 @@
+class Solution {
+public:
+    vector<Interval> employeeFreeTime(vector<vector<Interval>>& schedule) {
+
+        vector<pair<int,int>> x;
+
+        for(auto s : schedule)
+        {
+            for(auto m : s)
+            {
+                x.push_back({m.start, 1});
+                x.push_back({m.end, -1});
+            }
+        }
+
+        sort(x.begin(), x.end());
+
+        vector<Interval> ans;
+
+        int count = 0;
+        int lastbegin = -1;
+        int n = x.size();
+
+        for(int i = 0; i < n;)
+        {
+            int start = x[i].first;
+            int prevcount = count;
+
+            // Process all events at the same time
+            while(i < n && x[i].first == start)
+            {
+                count += x[i].second;
+                i++;
+            }
+
+            // Everyone has stopped working
+            if(prevcount > 0 && count == 0)
+            {
+                lastbegin = start;
+            }
+
+            // Someone starts working again
+            else if(prevcount == 0 && count > 0)
+            {
+                if(lastbegin != -1 && lastbegin < start)
+                {
+                    ans.push_back(Interval(lastbegin, start));
+                }
+            }
+        }
+
+        return ans;
+    }
+};
+----------------------------------
+sort(x.begin(), x.end());
+
+int lastEnd = x[0].end;
+
+for(int i = 1; i < x.size(); i++)
+{
+    if(x[i].start <= lastEnd)
+    {
+        lastEnd = max(lastEnd, x[i].end);
+    }
+    else
+    {
+        ans.push_back({lastEnd, x[i].start});
+        lastEnd = x[i].end;
+    }
+}
